@@ -1,20 +1,22 @@
 import React, {useContext} from 'react';
-import PropTypes from 'prop-types';
-import {RequestAssistedTranslation} from './RequestAssistedTranslation';
+import {RequestAssistedTranslation, type RequestAssistedTranslationProps} from './RequestAssistedTranslation';
 import {useNodeChecks, useNodeInfo, useSiteInfo} from '@jahia/data-helper';
 import {useSelector} from 'react-redux';
 import {ComponentRendererContext} from '@jahia/ui-extender';
+import type {ActionComponentProps} from './types';
+
+type JContentState = {language: string; site: string; uilang: string};
 
 export const RequestAssistedTranslationForTreeComponent = ({
     path,
     render: Render,
     loading: Loading,
     ...others
-}) => {
-    const {language, site, uiLanguage} = useSelector(state => ({language: state.language, site: state.site, uiLanguage: state.uilang}));
+}: ActionComponentProps & {path: string}) => {
+    const {language, site, uiLanguage} = useSelector((state: JContentState) => ({language: state.language, site: state.site, uiLanguage: state.uilang}));
     const {siteInfo, loading} = useSiteInfo({siteKey: site, displayLanguage: language, uiLanguage});
     const componentRenderer = useContext(ComponentRendererContext);
-    const {node, nodeLoading} = useNodeInfo({path: path, language: language}, {getDisplayName: true});
+    const {node, loading: nodeLoading} = useNodeInfo({path: path, language: language}, {getDisplayName: true});
     const res = useNodeChecks(
         {path: path},
         {
@@ -22,7 +24,7 @@ export const RequestAssistedTranslationForTreeComponent = ({
         }
     );
 
-    if (loading || !siteInfo || nodeLoading || !node) {
+    if (loading || !siteInfo || !('defaultLanguage' in siteInfo) || nodeLoading || !node) {
         return null;
     }
 
@@ -42,9 +44,9 @@ export const RequestAssistedTranslationForTreeComponent = ({
             isVisible
             enabled={enabled}
             onClick={() => {
-                componentRenderer.render('requestTranslationAiAssistedForAllLanguages', RequestAssistedTranslation, {
+                componentRenderer.render?.<RequestAssistedTranslationProps>('requestTranslationAiAssistedForAllLanguages', RequestAssistedTranslation, {
                     path: path,
-                    sourceLanguage: language === siteInfo.defaultLanguage ? siteInfo.languages.find(lang => lang.language !== language)?.language : siteInfo.defaultLanguage,
+                    sourceLanguage: language === siteInfo.defaultLanguage ? siteInfo.languages.find(lang => lang.language !== language)?.language ?? language : siteInfo.defaultLanguage,
                     targetLanguage: language,
                     siteLanguages: siteInfo.languages,
                     availableSourceLanguages: siteInfo.languages,
@@ -52,19 +54,13 @@ export const RequestAssistedTranslationForTreeComponent = ({
                     isOpen: true,
                     isTranslateTree: true,
                     onClose: () => {
-                        componentRenderer.setProperties('requestTranslationAiAssistedForAllLanguages', {isOpen: false});
+                        componentRenderer.setProperties?.<Partial<RequestAssistedTranslationProps>>('requestTranslationAiAssistedForAllLanguages', {isOpen: false});
                     },
                     onExited: () => {
-                        componentRenderer.destroy('requestTranslationAiAssistedForAllLanguages');
+                        componentRenderer.destroy?.('requestTranslationAiAssistedForAllLanguages');
                     }
                 });
             }}
         />
     );
-};
-
-RequestAssistedTranslationForTreeComponent.propTypes = {
-    path: PropTypes.string.isRequired,
-    render: PropTypes.func.isRequired,
-    loading: PropTypes.func
 };

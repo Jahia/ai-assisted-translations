@@ -16,7 +16,8 @@
         "lint": "yarn lint:scss && yarn lint:js",
         "lint:fix": "yarn lint:js:fix && yarn lint:scss:fix",
         "sync-pom": "sync-pom-version --use-yarn",
-        "build:dev": "vite build --mode development"
+        "build:dev": "vite build --mode development",
+        "tsc": "tsc --noEmit"
     },
     "description": "AI Assisted Translations for Jahia",
     "repository": "git@github.com:Jahia/ai-assisted-translations.git",
@@ -59,6 +60,8 @@
         "@jahia/stylelint-config": "^0.0.3",
         "@jahia/ui-extender": "2.0.0",
         "@jahia/vite-federation-plugin": "0.2.1",
+        "@types/react": "~18.3",
+        "@types/react-dom": "~18.3",
         "eslint": "^8.57.1",
         "eslint-plugin-json": "^2.1.1",
         "eslint-plugin-react": "^7.32.2",
@@ -66,7 +69,6 @@
         "formik": "2.4.9",
         "i18next": "23.16.8",
         "postcss-scss": "^4.0.2",
-        "prop-types": "^15.8.1",
         "react": "18.3.1",
         "react-dom": "18.3.1",
         "react-i18next": "15.7.4",
@@ -74,6 +76,7 @@
         "sass-embedded": "^1.108.2",
         "stylelint": "^13.7.0",
         "sync-pom-version-to-package": "^1.6.1",
+        "typescript": "^5.9.3",
         "vite": "^8.2.0",
         "vitest": "^5.1.2"
     }

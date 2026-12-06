@@ -11,7 +11,7 @@ export default defineConfig(({mode}) => ({
     plugins: [
         jahiaFederationPlugin({
             exposes: {
-                './init': './src/javascript/init.js'
+                './init': './src/javascript/init.ts'
             }
         })
     ]
