@@ -5,7 +5,7 @@ import {useTranslation, Trans} from 'react-i18next';
 import {useApolloClient} from '@apollo/client';
 import PropTypes from 'prop-types';
 import {getMutationTranslateNode, suggestTranslationForLanguage} from './RequestAssistedTranslation.gql';
-import styles from './RequestAssistedTranslation.scss';
+import styles from './RequestAssistedTranslation.module.scss';
 import {registry} from '@jahia/ui-extender';
 
 // This function find all the refetch registered in JContent to refetch the content once the translation is done to refresh the view

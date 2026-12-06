@@ -4,7 +4,7 @@
     <parent>
         <artifactId>jahia-modules</artifactId>
         <groupId>org.jahia.modules</groupId>
-        <version>8.2.1.0</version>
+        <version>8.2.2.0</version>
     </parent>
 
     <groupId>org.jahia.community</groupId>
@@ -21,10 +21,10 @@
     </scm>
 
     <properties>
-        <jahia-depends>default,jcontent</jahia-depends>
+        <jahia-depends>default,jcontent,app-shell=4.0</jahia-depends>
         <jahia.plugin.version>6.13</jahia.plugin.version>
         <require-capability>osgi.extender;filter:="(osgi.extender=org.jahia.bundles.blueprint.extender.config)"</require-capability>
-        <yarn.arguments>build:production</yarn.arguments>
+        <yarn.arguments>build</yarn.arguments>
         <import-package>
             !org.apache.commons.io,
             !org.apache.commons.io.*,
@@ -214,7 +214,7 @@
         <profile>
             <id>dev</id>
             <properties>
-                <yarn.arguments>webpack</yarn.arguments>
+                <yarn.arguments>build:dev</yarn.arguments>
             </properties>
         </profile>
     </profiles>
