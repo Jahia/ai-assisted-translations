@@ -184,8 +184,9 @@ describe('translate action tests', () => {
                 cy.get('[data-sel-role="translation-error-detail"]').should('not.exist');
             }
 
-            // The Moonstone modal leaves the page as soon as it closes, so a dialog still in the page is open.
-            cy.get('@translateDialog').should('be.visible');
+            // The error modal covers the dialog, and a Moonstone modal leaves the page as soon as it closes,
+            // so a dialog still in the page is open.
+            cy.get('@translateDialog').should('exist');
         });
     });
 
