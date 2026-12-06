@@ -1,6 +1,5 @@
-import React, {useState} from 'react';
-import {Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle} from '@material-ui/core';
-import {Button, Dropdown, Loader, Typography} from '@jahia/moonstone';
+import React, {useEffect, useState} from 'react';
+import {Button, Dropdown, Loader, Modal, ModalBody, ModalFooter, ModalHeader, Typography} from '@jahia/moonstone';
 import {useTranslation, Trans} from 'react-i18next';
 import {useApolloClient} from '@apollo/client';
 import PropTypes from 'prop-types';
@@ -119,6 +118,13 @@ export const RequestAssistedTranslation = ({
 
     const client = useApolloClient();
 
+    // A Moonstone modal closes with no transition, so the caller can drop it as soon as it is closed.
+    useEffect(() => {
+        if (!isOpen) {
+            onExited?.();
+        }
+    }, [isOpen, onExited]);
+
     const suggestTranslation = async () => {
         const {data} = await client.query({
             query: suggestTranslationForLanguage,
@@ -153,106 +159,104 @@ export const RequestAssistedTranslation = ({
         targetLanguage: targetLanguageObject.displayName,
         targetLanguageUI: targetLanguageObject.uiLanguageDisplayName
     };
+    const closeError = () => {
+        setErrorState(false);
+        setIsLoading(false);
+        onClose();
+    };
+
     return (
         <>
-            <Dialog fullWidth
-                    open={isOpen}
-                    aria-labelledby="form-dialog-title"
-                    data-sel-role="translate-language-dialog"
-                    onExited={onExited}
-                    onClose={isLoading ? undefined : onClose}
+            <Modal isOpen={Boolean(isOpen)}
+                   data-sel-role="translate-language-dialog"
+                   onOpenChange={open => {
+                       if (!open && !isLoading) {
+                           onClose();
+                       }
+                   }}
             >
-                <DialogTitle id="dialog-language-title">
-                    <Typography isUpperCase variant="heading" weight="bold">
-                        {t('ai-assisted-translations:label.dialogTitleAllProperties', translationLanguages)}
-                    </Typography>
-                </DialogTitle>
-                <DialogContent style={{overflowY: 'hidden'}}>
-                    {showDropdown &&
-                        <>
+                <>
+                    <ModalHeader title={t('ai-assisted-translations:label.dialogTitleAllProperties', translationLanguages)}/>
+                    <ModalBody>
+                        {showDropdown &&
+                            <>
+                                <Typography variant="subheading">
+                                    {t('ai-assisted-translations:label.translateFrom')}
+                                </Typography>
+                                <Dropdown
+                                    className={styles.language}
+                                    value={selected.language}
+                                    size="medium"
+                                    isDisabled={isLoading}
+                                    data-sel-role="from-language-selector"
+                                    data={availableSourceLanguages.flatMap(element => {
+                                        let optionLanguage = siteLanguageMap.get(isTranslateTree ? element.language : element);
+                                        // Get rid of the language in the dropdown if the language is not available in siteLanguages, as it means that the language is not available for translation
+                                        if (!optionLanguage) {
+                                            return [];
+                                        }
+
+                                        return [{
+                                            value: optionLanguage.language,
+                                            label: `${optionLanguage.displayName}`
+                                        }];
+                                    }).filter(element => element.value !== targetLanguage)}
+                                    onChange={(e, item) => setSelected(findLanguageObject(siteLanguages, item.value))}
+                                />
+                            </>}
+                        {!showDropdown &&
                             <Typography variant="subheading">
-                                {t('ai-assisted-translations:label.translateFrom')}
-                            </Typography>
-                            <Dropdown
-                                className={styles.language}
-                                value={selected.language}
-                                size="medium"
-                                isDisabled={isLoading}
-                                data-sel-role="from-language-selector"
-                                data={availableSourceLanguages.flatMap(element => {
-                                    let optionLanguage = siteLanguageMap.get(isTranslateTree ? element.language : element);
-                                    // Get rid of the language in the dropdown if the language is not available in siteLanguages, as it means that the language is not available for translation
-                                    if (!optionLanguage) {
-                                        return [];
-                                    }
+                                <Trans i18nKey="ai-assisted-translations:label.dialogDescriptionAllProperties"
+                                       values={translationLanguages}
+                                       components={{strong: <strong/>}}
+                                />
+                            </Typography>}
+                        {isLoading &&
+                            <LoaderOverlay/>}
+                    </ModalBody>
+                    <ModalFooter>
+                        <Button size="big"
+                                color="accent"
+                                data-sel-role="translate-button"
+                                label={t('ai-assisted-translations:label.translate')}
+                                disabled={isLoading}
+                                onClick={handleClickDialog}
+                        />
+                        <Button size="big"
+                                label={t('ai-assisted-translations:label.cancel')}
+                                data-sel-role="cancel-button"
+                                disabled={isLoading}
+                                onClick={onClose}/>
+                    </ModalFooter>
+                </>
+            </Modal>
 
-                                    return [{
-                                        value: optionLanguage.language,
-                                        label: `${optionLanguage.displayName}`
-                                    }];
-                                }).filter(element => element.value !== targetLanguage)}
-                                onChange={(e, item) => setSelected(findLanguageObject(siteLanguages, item.value))}
-                            />
-                        </>}
-                    {!showDropdown &&
-                        <Typography variant="subheading">
-                            <Trans i18nKey="ai-assisted-translations:label.dialogDescriptionAllProperties"
-                                   values={translationLanguages}
-                                   components={{strong: <strong/>}}
-                            />
-                        </Typography>}
-                    {isLoading &&
-                        <LoaderOverlay/>}
-                </DialogContent>
-                <DialogActions>
-                    <Button size="big"
-                            label={t('ai-assisted-translations:label.cancel')}
-                            data-sel-role="cancel-button"
-                            disabled={isLoading}
-                            onClick={onClose}/>
-                    <Button size="big"
-                            color="accent"
-                            data-sel-role="translate-button"
-                            label={t('ai-assisted-translations:label.translate')}
-                            disabled={isLoading}
-                            onClick={handleClickDialog}
-                    />
-                </DialogActions>
-            </Dialog>
-
-            <Dialog
-                maxWidth="lg"
-                open={Boolean(errorState)}
-                aria-labelledby="alert-dialog-title"
-                aria-describedby="alert-dialog-description"
-                onClose={() => {
-                    setErrorState(false);
-                    setIsLoading(false);
-                    onClose();
-                }}
+            <Modal isOpen={Boolean(errorState)}
+                   size="large"
+                   onOpenChange={open => {
+                       if (!open) {
+                           closeError();
+                       }
+                   }}
             >
-                <DialogTitle id="alert-dialog-title">{t('ai-assisted-translations:label.errorTitle')}</DialogTitle>
-                <DialogContent>
-                    <DialogContentText
-                        id="alert-dialog-description"
-                        data-sel-role="translation-error-message"
-                    >{t('ai-assisted-translations:label.errorContentAllProperties')}
-                    </DialogContentText>
-                    {errorMessage &&
-                        <DialogContentText data-sel-role="translation-error-detail">{errorMessage}</DialogContentText>}
-                </DialogContent>
-                <DialogActions>
-                    <Button label={t('ai-assisted-translations:label.cancel')}
-                            color="accent"
-                            size="big"
-                            onClick={() => {
-                                setErrorState(false);
-                                setIsLoading(false);
-                                onClose();
-                            }}
-                    />
-                </DialogActions>
-            </Dialog>
+                <>
+                    <ModalHeader title={t('ai-assisted-translations:label.errorTitle')}/>
+                    <ModalBody>
+                        <Typography data-sel-role="translation-error-message">
+                            {t('ai-assisted-translations:label.errorContentAllProperties')}
+                        </Typography>
+                        {errorMessage &&
+                            <Typography data-sel-role="translation-error-detail">{errorMessage}</Typography>}
+                    </ModalBody>
+                    <ModalFooter>
+                        <Button label={t('ai-assisted-translations:label.cancel')}
+                                color="accent"
+                                size="big"
+                                onClick={closeError}
+                        />
+                    </ModalFooter>
+                </>
+            </Modal>
         </>
     );
 };

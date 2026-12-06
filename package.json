@@ -46,7 +46,6 @@
         "@apollo/client": "^3.8.2",
         "@jahia/data-helper": "^1.1.21",
         "@jahia/moonstone": "^2.17.5",
-        "@material-ui/core": "^3.9.3",
         "graphql": "^15.8.0",
         "graphql-tag": "^2.12.6"
     },
