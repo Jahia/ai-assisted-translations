@@ -1,19 +1,19 @@
 import React, {useContext} from 'react';
-import PropTypes from 'prop-types';
 import {useTranslation} from 'react-i18next';
 import {ComponentRendererContext} from '@jahia/ui-extender';
-import {RequestAssistedTranslation} from './RequestAssistedTranslation';
+import {RequestAssistedTranslation, type RequestAssistedTranslationProps} from './RequestAssistedTranslation';
 import {useContentEditorContext, useContentEditorConfigContext} from '@jahia/jcontent';
 import {useNodeChecks} from '@jahia/data-helper';
 import {useFormikContext} from 'formik';
+import type {ActionComponentProps} from './types';
 
 export const RequestAssistedTranslationComponent = ({
     render: Render,
     loading: Loading,
     ...others
-}) => {
+}: ActionComponentProps) => {
     const editorContext = useContentEditorContext();
-    const formikContext = useFormikContext();
+    const formikContext = useFormikContext<unknown>();
     const componentRenderer = useContext(ComponentRendererContext);
     const editorConfigContext = useContentEditorConfigContext();
     // Load namespace
@@ -43,9 +43,9 @@ export const RequestAssistedTranslationComponent = ({
             isVisible
             enabled={enabled}
             onClick={() => {
-                componentRenderer.render('requestTranslationAiAssistedForAllLanguages', RequestAssistedTranslation, {
+                componentRenderer.render?.<RequestAssistedTranslationProps>('requestTranslationAiAssistedForAllLanguages', RequestAssistedTranslation, {
                     path: editorContext.nodeData.path,
-                    sourceLanguage: sourceLanguage,
+                    sourceLanguage: sourceLanguage ?? '',
                     targetLanguage: editorContext.lang,
                     siteLanguages: editorContext.siteInfo.languages,
                     availableSourceLanguages: editorContext.nodeData?.translationLanguages,
@@ -53,18 +53,13 @@ export const RequestAssistedTranslationComponent = ({
                     isOpen: true,
                     formik: formikContext,
                     onClose: () => {
-                        componentRenderer.setProperties('requestTranslationAiAssistedForAllLanguages', {isOpen: false});
+                        componentRenderer.setProperties?.<Partial<RequestAssistedTranslationProps>>('requestTranslationAiAssistedForAllLanguages', {isOpen: false});
                     },
                     onExited: () => {
-                        componentRenderer.destroy('requestTranslationAiAssistedForAllLanguages');
+                        componentRenderer.destroy?.('requestTranslationAiAssistedForAllLanguages');
                     }
                 });
             }}
         />
     );
-};
-
-RequestAssistedTranslationComponent.propTypes = {
-    render: PropTypes.func.isRequired,
-    loading: PropTypes.func
 };

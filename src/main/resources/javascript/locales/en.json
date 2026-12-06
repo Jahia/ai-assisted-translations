@@ -11,6 +11,8 @@
         "removeAll": "Remove all languages",
         "languagesSelected": "{{count}} language selected",
         "languagesSelected_plural": "{{count}} languages selected",
+        "languagesSelected_one": "{{count}} language selected",
+        "languagesSelected_other": "{{count}} languages selected",
         "dialogTitle": "Translate “{{propertyName}}” to other languages",
         "dialogTitleAllProperties": "Translate all properties to {{targetLanguage}}",
         "filterLanguages": "Filter languages",

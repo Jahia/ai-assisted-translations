@@ -28,6 +28,28 @@ jobs:
           nexus_password: ${{ secrets.NEXUS_PASSWORD }}
           mvn_settings_filepath: '.github/maven.settings.xml'
 
+  format:
+    name: Format of added files
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # dprint formats Java with the native palantir-java-format, under that name on the PATH.
+      - name: Install palantir-java-format
+        run: |
+          curl -fsSL -o /usr/local/bin/palantir-java-format https://repo1.maven.org/maven2/com/palantir/javaformat/palantir-java-format-native/2.103.0/palantir-java-format-native-2.103.0-nativeImage-linux-glibc_x86-64.bin
+          echo "a121c1a7c0e1608b5d6ed3d7f4a3fbb01eb9d2f3f58f2d497f1284f801ae1896  /usr/local/bin/palantir-java-format" | sha256sum -c -
+          chmod +x /usr/local/bin/palantir-java-format
+      # Only the files that the pull request adds: the existing files keep their format.
+      - name: Check the format of the added files
+        run: git diff --name-only --diff-filter=A -z "origin/${{ github.base_ref }}...HEAD" | xargs -0 npx --yes dprint@0.66.1 check --allow-no-files
+
   # The integration-tests action does not build the module: it installs the artifact of the build job.
   integration-tests:
     name: Integration Tests

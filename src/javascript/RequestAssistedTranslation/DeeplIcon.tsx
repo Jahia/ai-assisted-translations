@@ -1,5 +1,5 @@
 import * as React from 'react';
-const SVGComponent = props => (
+const SVGComponent = (props: React.SVGProps<SVGSVGElement>) => (
     <svg
     height={20}
     viewBox="0 0 550 689.9"
