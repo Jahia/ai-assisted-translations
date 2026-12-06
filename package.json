@@ -7,8 +7,8 @@
         "watch": "vite build --watch --mode development",
         "clean": "rimraf *.log src/main/resources/javascript/apps",
         "clean:all": "yarn clean && rimraf node_modules node",
-        "test": "jest --coverage ./src/javascript",
-        "tdd": "jest --watch ./src/javascript",
+        "test": "vitest run --passWithNoTests",
+        "tdd": "vitest",
         "lint:js": "eslint --ext js,jsx src",
         "lint:js:fix": "yarn lint:js --fix src",
         "lint:scss": "stylelint \"./src/**/*.scss\"",
@@ -75,6 +75,7 @@
         "sass-embedded": "^1.108.2",
         "stylelint": "^13.7.0",
         "sync-pom-version-to-package": "^1.6.1",
-        "vite": "^8.2.0"
+        "vite": "^8.2.0",
+        "vitest": "^5.1.2"
     }
 }
