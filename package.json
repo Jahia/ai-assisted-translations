@@ -17,7 +17,7 @@
         "lint:fix": "yarn lint:js:fix && yarn lint:scss:fix",
         "sync-pom": "sync-pom-version --use-yarn",
         "build:dev": "vite build --mode development",
-        "tsc": "tsc --noEmit"
+        "tsc": "gql.tada generate-output && tsc --noEmit"
     },
     "description": "AI Assisted Translations for Jahia",
     "repository": "git@github.com:Jahia/ai-assisted-translations.git",
@@ -47,8 +47,8 @@
         "@apollo/client": "^3.8.2",
         "@jahia/data-helper": "^1.1.21",
         "@jahia/moonstone": "^2.17.5",
-        "graphql": "^15.8.0",
-        "graphql-tag": "^2.12.6"
+        "gql.tada": "^1.11.6",
+        "graphql": "^15.8.0"
     },
     "devDependencies": {
         "@jahia/stylelint-config": "^0.0.3",

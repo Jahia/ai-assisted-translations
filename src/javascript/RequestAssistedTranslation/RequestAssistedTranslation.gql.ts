@@ -1,6 +1,6 @@
-import gql from 'graphql-tag';
+import {graphql} from 'gql.tada';
 
-const getMutationTranslateNode = gql`mutation TranslateNode($path:String!,$sourceLanguage:String!,$targetLanguage:String!) {
+const getMutationTranslateNode = graphql(`mutation TranslateNode($path:String!,$sourceLanguage:String!,$targetLanguage:String!) {
         jcr{
             mutateNode(pathOrId: $path) {
                 translateNode(sourceLocale: $sourceLanguage, targetLocale: $targetLanguage){
@@ -9,9 +9,9 @@ const getMutationTranslateNode = gql`mutation TranslateNode($path:String!,$sourc
                 }
             }
         }
-    }`;
+    }`);
 
-const suggestTranslationForLanguage = gql`query SuggestTranslationForLanguage($path:String!, $sourceLanguage:String!, $targetLanguage:String!) {
+const suggestTranslationForLanguage = graphql(`query SuggestTranslationForLanguage($path:String!, $sourceLanguage:String!, $targetLanguage:String!) {
     jcr {
         nodeByPath(path: $path) {
             translationSuggestions(sourceLanguage: $sourceLanguage, targetLanguage: $targetLanguage) {
@@ -20,5 +20,5 @@ const suggestTranslationForLanguage = gql`query SuggestTranslationForLanguage($p
             }
         }
     }
-}`;
+}`);
 export {getMutationTranslateNode, suggestTranslationForLanguage};

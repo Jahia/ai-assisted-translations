@@ -1388,7 +1388,7 @@ gonzales-pe@^4.3.0:
   dependencies:
     minimist "^1.2.5"
 
-gql.tada@^1.11.2:
+gql.tada@^1.11.2, gql.tada@^1.11.6:
   version "1.11.6"
   resolved "https://registry.yarnpkg.com/gql.tada/-/gql.tada-1.11.6.tgz#f4fbebd2a131fcc7087709b2d1854eee1160d460"
   integrity sha512-MEYdfHwkO7wrFwDQhV925ESNGwSuMaOYmM471AlJORGt7Zu0/ytbquVq9pbn16RpH1LUjinhYInhju2ItJQd4g==

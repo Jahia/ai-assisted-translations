@@ -19,9 +19,18 @@ import {
 import styles from "./RequestAssistedTranslation.module.scss";
 import { registry } from "@jahia/ui-extender";
 import type { SiteLanguage } from "./types";
+import type { ResultOf } from "gql.tada";
 
-type TranslationSuggestion = { fieldName: string; translatedValue: string | null };
-type TranslateNodeResult = { message?: string | null; successful: boolean };
+type TranslationSuggestion = NonNullable<
+  NonNullable<
+    NonNullable<
+      ResultOf<typeof suggestTranslationForLanguage>["jcr"]["nodeByPath"]
+    >["translationSuggestions"]
+  >[number]
+>;
+type TranslateNodeResult = NonNullable<
+  NonNullable<ResultOf<typeof getMutationTranslateNode>["jcr"]>["mutateNode"]
+>["translateNode"];
 type ErrorState = string | false;
 
 type CallbackProps = {
@@ -66,6 +75,9 @@ const handleSuggestionCall = ({
       const fields: Record<string, string | null | (string | null)[]> = {};
       data.forEach((suggestion) => {
         const key = suggestion.fieldName;
+        if (key === null) {
+          return;
+        }
         // Detect if it is a multiple field
         const value = suggestion.translatedValue;
         if (key.match(/___\d+___$/)) {
@@ -194,17 +206,19 @@ export const RequestAssistedTranslation = ({
   const suggestTranslation = async () => {
     const { data } = await client.query({
       query: suggestTranslationForLanguage,
-      variables: { path, sourceLanguage: selected?.language, targetLanguage },
+      variables: { path, sourceLanguage: selected?.language ?? "", targetLanguage },
     });
-    return data.jcr.nodeByPath.translationSuggestions as TranslationSuggestion[];
+    return (data.jcr.nodeByPath?.translationSuggestions ?? []).filter(
+      (suggestion): suggestion is TranslationSuggestion => suggestion !== null,
+    );
   };
 
   const translateTreeMutation = async () => {
     const { data } = await client.mutate({
       mutation: getMutationTranslateNode,
-      variables: { path, sourceLanguage: selected?.language, targetLanguage },
+      variables: { path, sourceLanguage: selected?.language ?? "", targetLanguage },
     });
-    return data?.jcr.mutateNode.translateNode as TranslateNodeResult | undefined;
+    return data?.jcr?.mutateNode?.translateNode;
   };
 
   const handleClickDialog = () => {
