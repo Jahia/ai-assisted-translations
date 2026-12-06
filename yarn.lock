@@ -1096,7 +1096,7 @@
   resolved "https://registry.yarnpkg.com/@jahia/ui-extender/-/ui-extender-2.0.0.tgz#ff98b333f19333fc64b21ebbab8ae558b2a71f89"
   integrity sha512-HaHGEHnGAXJwB2n7mZeDT9bfl6VVNIEJakw7m/MU6NwgPgrZF0edqVgqZ63bQymVLVSUvVR9l5CthP9bA7oX1g==
 
-"@jahia/vite-federation-plugin@^0.2.0":
+"@jahia/vite-federation-plugin@0.2.1":
   version "0.2.1"
   resolved "https://registry.yarnpkg.com/@jahia/vite-federation-plugin/-/vite-federation-plugin-0.2.1.tgz#2667a4493b003190ba460af9cf10e3b0da6e46a4"
   integrity sha512-/g3BBuTRAcBmxkx6klmks69pRoi4hTioFSWAykFUO6qKAeLEN7smzVRhzUdN+oZDzIH+YvfeFe32WiyGlKTiVQ==
