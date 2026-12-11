@@ -16,6 +16,7 @@ import org.mockito.MockedStatic;
 
 import javax.jcr.RepositoryException;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -96,6 +97,14 @@ public class GqlJcrNodeMutationAssistedTranslationTest {
         when(node.hasPermission(EDIT_FR)).thenReturn(false);
 
         assertThrows(DataFetchingException.class, () -> translation.translateProperty(TITLE, "en", "fr"));
+        verifyNoInteractions(translatorService);
+    }
+
+    @Test
+    public void namesAValueThatIsNotALanguageCode() {
+        DataFetchingException error = assertThrows(DataFetchingException.class, () -> translation.translateNode("en", "fr/../de"));
+
+        assertEquals("The target language is not a language code", error.getMessage());
         verifyNoInteractions(translatorService);
     }
 }

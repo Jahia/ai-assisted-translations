@@ -82,6 +82,9 @@ public class GqlJcrNodeMutationAssistedTranslation {
     }
 
     static void checkCanEdit(JCRNodeWrapper node, String targetLocale) {
+        if (!TranslationAccess.isLanguage(targetLocale)) {
+            throw new DataFetchingException("The target language is not a language code");
+        }
         if (!TranslationAccess.canEdit(node, targetLocale)) {
             throw new DataFetchingException("Not allowed to edit this content in " + targetLocale);
         }

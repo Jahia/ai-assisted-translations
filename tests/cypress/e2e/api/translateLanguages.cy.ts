@@ -1,7 +1,7 @@
 import {createSite, createUser, deleteSite, deleteUser, grantRoles} from '@jahia/cypress';
 
-// A translator works in the languages of their role. The site has no translation provider in CI, so a
-// call that reaches the provider answers with a configuration error instead.
+// A translator works in the languages of their role. CI registers no translation service, so a call that
+// passes the language check answers "No translation service available" and never reaches DeepL or OpenAI.
 describe('translation languages of a user', () => {
     const siteKey = 'translateLanguagesSite';
     const homePath = `/sites/${siteKey}/home`;

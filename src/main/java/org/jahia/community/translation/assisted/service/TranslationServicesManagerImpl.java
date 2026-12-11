@@ -100,7 +100,7 @@ public class TranslationServicesManagerImpl implements TranslationServicesManage
 
             int skipped = translateEditableNodes(node.getSession(), uuids, data);
             if (skipped > 0 && logger.isInfoEnabled()) {
-                logger.info("Translation of {} into {} leaves out {} item(s) that the user may not edit in that language",
+                logger.info("Translation of {} into {} leaves out {} item(s) that the user may not edit in that language or that could not be read",
                         node.getPath(), data.getTargetLanguage(), skipped);
             }
         } else if (isTranslatableNode(node)) {
@@ -111,7 +111,7 @@ public class TranslationServicesManagerImpl implements TranslationServicesManage
     /**
      * Tracks the texts of each translatable node that the user may edit in the target language of the data.
      *
-     * @return the number of translatable nodes left out
+     * @return the number of nodes left out: translatable nodes that the user may not edit, and nodes that could not be read
      */
     private int translateEditableNodes(JCRSessionWrapper session, Set<String> uuids, TranslationData data) {
         int skipped = 0;
@@ -130,6 +130,7 @@ public class TranslationServicesManagerImpl implements TranslationServicesManage
                     }
                 }
             } catch (RepositoryException e) {
+                skipped++;
                 if (logger.isErrorEnabled()) {
                     logger.error("Could not find node", e);
                 }
