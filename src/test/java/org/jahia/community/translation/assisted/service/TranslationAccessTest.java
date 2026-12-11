@@ -22,19 +22,21 @@ import static org.mockito.Mockito.when;
 public class TranslationAccessTest {
 
     private static final String NODE_ID = "4b0c5f2e-node";
+    private static final String EDIT_WORKSPACE = "default";
+    private static final String EDIT_FR = "jcr:modifyProperties_default_fr";
 
     @Test
     public void grantsWhenTheUserMayModifyTheLanguage() throws RepositoryException {
-        JCRNodeWrapper node = nodeIn("default");
-        when(node.hasPermission("jcr:modifyProperties_default_fr")).thenReturn(true);
+        JCRNodeWrapper node = nodeIn(EDIT_WORKSPACE);
+        when(node.hasPermission(EDIT_FR)).thenReturn(true);
 
         assertTrue(TranslationAccess.canEdit(node, "fr"));
     }
 
     @Test
     public void refusesWhenTheUserMayNotModifyTheLanguage() throws RepositoryException {
-        JCRNodeWrapper node = nodeIn("default");
-        when(node.hasPermission("jcr:modifyProperties_default_fr")).thenReturn(false);
+        JCRNodeWrapper node = nodeIn(EDIT_WORKSPACE);
+        when(node.hasPermission(EDIT_FR)).thenReturn(false);
         when(node.hasPermission("jcr:modifyProperties_default_de")).thenReturn(true);
 
         assertFalse(TranslationAccess.canEdit(node, "fr"));
@@ -43,7 +45,7 @@ public class TranslationAccessTest {
 
     @Test
     public void acceptsALanguageWithACountry() throws RepositoryException {
-        JCRNodeWrapper node = nodeIn("default");
+        JCRNodeWrapper node = nodeIn(EDIT_WORKSPACE);
         when(node.hasPermission("jcr:modifyProperties_default_fr_CA")).thenReturn(true);
 
         assertTrue(TranslationAccess.canEdit(node, "fr_CA"));
@@ -51,7 +53,7 @@ public class TranslationAccessTest {
 
     @Test
     public void refusesAValueThatIsNotALanguageCode() throws RepositoryException {
-        JCRNodeWrapper node = nodeIn("default");
+        JCRNodeWrapper node = nodeIn(EDIT_WORKSPACE);
         when(node.hasPermission(anyString())).thenReturn(true);
 
         assertFalse(TranslationAccess.canEdit(node, null));
@@ -71,17 +73,17 @@ public class TranslationAccessTest {
         JCRNodeWrapper liveNode = nodeIn("live");
         when(liveNode.hasPermission(anyString())).thenReturn(true);
         JCRNodeWrapper editNode = mock(JCRNodeWrapper.class);
-        when(editNode.hasPermission("jcr:modifyProperties_default_fr")).thenReturn(false);
+        when(editNode.hasPermission(EDIT_FR)).thenReturn(false);
         JCRSessionWrapper editSession = mock(JCRSessionWrapper.class);
         when(editSession.getNodeByIdentifier(NODE_ID)).thenReturn(editNode);
         JCRSessionFactory factory = mock(JCRSessionFactory.class);
-        when(factory.getCurrentUserSession("default")).thenReturn(editSession);
+        when(factory.getCurrentUserSession(EDIT_WORKSPACE)).thenReturn(editSession);
 
         try (MockedStatic<JCRSessionFactory> sessions = mockStatic(JCRSessionFactory.class)) {
             sessions.when(JCRSessionFactory::getInstance).thenReturn(factory);
 
             assertFalse(TranslationAccess.canEdit(liveNode, "fr"));
-            when(editNode.hasPermission("jcr:modifyProperties_default_fr")).thenReturn(true);
+            when(editNode.hasPermission(EDIT_FR)).thenReturn(true);
             assertTrue(TranslationAccess.canEdit(liveNode, "fr"));
         }
         verify(liveNode, never()).hasPermission(anyString());
@@ -93,7 +95,7 @@ public class TranslationAccessTest {
         JCRSessionWrapper editSession = mock(JCRSessionWrapper.class);
         when(editSession.getNodeByIdentifier(NODE_ID)).thenThrow(new ItemNotFoundException(NODE_ID));
         JCRSessionFactory factory = mock(JCRSessionFactory.class);
-        when(factory.getCurrentUserSession("default")).thenReturn(editSession);
+        when(factory.getCurrentUserSession(EDIT_WORKSPACE)).thenReturn(editSession);
 
         try (MockedStatic<JCRSessionFactory> sessions = mockStatic(JCRSessionFactory.class)) {
             sessions.when(JCRSessionFactory::getInstance).thenReturn(factory);
@@ -107,7 +109,7 @@ public class TranslationAccessTest {
         JCRNodeWrapper liveNode = nodeIn("live");
         when(liveNode.getPath()).thenReturn("/sites/acme/home");
         JCRSessionFactory factory = mock(JCRSessionFactory.class);
-        when(factory.getCurrentUserSession("default")).thenThrow(new RepositoryException("unavailable"));
+        when(factory.getCurrentUserSession(EDIT_WORKSPACE)).thenThrow(new RepositoryException("unavailable"));
 
         try (MockedStatic<JCRSessionFactory> sessions = mockStatic(JCRSessionFactory.class)) {
             sessions.when(JCRSessionFactory::getInstance).thenReturn(factory);

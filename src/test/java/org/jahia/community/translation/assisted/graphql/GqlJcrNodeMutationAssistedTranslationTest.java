@@ -19,7 +19,6 @@ import javax.jcr.RepositoryException;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
@@ -28,6 +27,9 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 public class GqlJcrNodeMutationAssistedTranslationTest {
+
+    private static final String EDIT_FR = "jcr:modifyProperties_default_fr";
+    private static final String TITLE = "jcr:title";
 
     private JCRNodeWrapper node;
     private TranslatorService translatorService;
@@ -60,7 +62,7 @@ public class GqlJcrNodeMutationAssistedTranslationTest {
 
     @Test
     public void translatesTheNodeForAUserWhoMayEditTheTargetLanguage() throws Exception {
-        when(node.hasPermission("jcr:modifyProperties_default_fr")).thenReturn(true);
+        when(node.hasPermission(EDIT_FR)).thenReturn(true);
         AssistedTranslationResponse response = mock(AssistedTranslationResponse.class);
         when(response.isSuccessful()).thenReturn(true);
         when(translatorService.translateNode(node, "en", "fr")).thenReturn(response);
@@ -71,18 +73,18 @@ public class GqlJcrNodeMutationAssistedTranslationTest {
 
     @Test
     public void translatesThePropertyForAUserWhoMayEditTheTargetLanguage() throws Exception {
-        when(node.hasPermission("jcr:modifyProperties_default_fr")).thenReturn(true);
+        when(node.hasPermission(EDIT_FR)).thenReturn(true);
         AssistedTranslationResponse response = mock(AssistedTranslationResponse.class);
-        when(translatorService.translateProperty(node, "jcr:title", "en", "fr")).thenReturn(response);
+        when(translatorService.translateProperty(node, TITLE, "en", "fr")).thenReturn(response);
 
-        translation.translateProperty("jcr:title", "en", "fr");
+        translation.translateProperty(TITLE, "en", "fr");
 
-        verify(translatorService).translateProperty(eq(node), eq("jcr:title"), eq("en"), eq("fr"));
+        verify(translatorService).translateProperty(node, TITLE, "en", "fr");
     }
 
     @Test
     public void refusesTheNodeForAUserWhoMayNotEditTheTargetLanguage() {
-        when(node.hasPermission("jcr:modifyProperties_default_fr")).thenReturn(false);
+        when(node.hasPermission(EDIT_FR)).thenReturn(false);
 
         assertThrows(DataFetchingException.class, () -> translation.translateNode("en", "fr"));
         verifyNoInteractions(translatorService);
@@ -91,9 +93,9 @@ public class GqlJcrNodeMutationAssistedTranslationTest {
 
     @Test
     public void refusesThePropertyForAUserWhoMayNotEditTheTargetLanguage() {
-        when(node.hasPermission("jcr:modifyProperties_default_fr")).thenReturn(false);
+        when(node.hasPermission(EDIT_FR)).thenReturn(false);
 
-        assertThrows(DataFetchingException.class, () -> translation.translateProperty("jcr:title", "en", "fr"));
+        assertThrows(DataFetchingException.class, () -> translation.translateProperty(TITLE, "en", "fr"));
         verifyNoInteractions(translatorService);
     }
 }
