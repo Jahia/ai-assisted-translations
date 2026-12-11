@@ -6,6 +6,7 @@ import org.jahia.services.content.JCRSessionFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import javax.jcr.ItemNotFoundException;
 import javax.jcr.RepositoryException;
 import java.util.regex.Pattern;
 
@@ -34,8 +35,12 @@ public final class TranslationAccess {
                     ? node
                     : JCRSessionFactory.getInstance().getCurrentUserSession(Constants.EDIT_WORKSPACE).getNodeByIdentifier(node.getIdentifier());
             return editNode.hasPermission(editPermission(language));
+        } catch (ItemNotFoundException e) {
+            return false;
         } catch (RepositoryException e) {
-            logger.debug("Cannot read the edit rights of {} in {}", node.getPath(), language, e);
+            if (logger.isWarnEnabled()) {
+                logger.warn("Cannot read the edit rights of {} in {}", node.getPath(), language, e);
+            }
             return false;
         }
     }

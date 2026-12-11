@@ -102,6 +102,20 @@ public class TranslationAccessTest {
         }
     }
 
+    @Test
+    public void refusesWhenTheEditWorkspaceCannotBeRead() throws RepositoryException {
+        JCRNodeWrapper liveNode = nodeIn("live");
+        when(liveNode.getPath()).thenReturn("/sites/acme/home");
+        JCRSessionFactory factory = mock(JCRSessionFactory.class);
+        when(factory.getCurrentUserSession("default")).thenThrow(new RepositoryException("unavailable"));
+
+        try (MockedStatic<JCRSessionFactory> sessions = mockStatic(JCRSessionFactory.class)) {
+            sessions.when(JCRSessionFactory::getInstance).thenReturn(factory);
+
+            assertFalse(TranslationAccess.canEdit(liveNode, "fr"));
+        }
+    }
+
     private static JCRNodeWrapper nodeIn(String workspaceName) throws RepositoryException {
         JCRWorkspaceWrapper workspace = mock(JCRWorkspaceWrapper.class);
         when(workspace.getName()).thenReturn(workspaceName);
