@@ -59,14 +59,14 @@ public class DeepLTranslatorServiceImpl implements TranslatorService {
     @Reference
     private DeepLGlossaryManager deepLGlossaryManager;
 
-    private boolean saveTranslations(JCRSessionWrapper session, Map<String, TranslatedField> translations) {
+    boolean saveTranslations(JCRSessionWrapper session, Map<String, TranslatedField> translations) {
         boolean hasSavedSomething = false;
         translations.values().forEach(field -> translationServicesManager.copyFieldValue(field, session));
 
         try {
-            hasSavedSomething = session.hasPendingChanges();
-            if (!hasSavedSomething) {
+            if (session.hasPendingChanges()) {
                 session.save();
+                hasSavedSomething = true;
             }
         } catch (RepositoryException e) {
             if (logger.isErrorEnabled()) {
