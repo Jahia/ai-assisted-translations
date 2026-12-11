@@ -1,6 +1,7 @@
 package org.jahia.community.translation.assisted.graphql;
 
 import org.jahia.community.translation.assisted.service.TranslatorService;
+import org.jahia.modules.graphql.provider.dxm.DataFetchingException;
 import org.jahia.modules.graphql.provider.dxm.node.GqlJcrNode;
 import org.jahia.osgi.BundleUtils;
 import org.jahia.services.content.JCRNodeWrapper;
@@ -16,7 +17,7 @@ import java.util.Collections;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -63,10 +64,10 @@ public class GqlQueryTranslationTest {
     }
 
     @Test
-    public void suggestsNothingForAUserWhoMayNotEditTheTargetLanguage() {
+    public void answersWithAnErrorForAUserWhoMayNotEditTheTargetLanguage() {
         when(node.hasPermission("jcr:modifyProperties_default_fr")).thenReturn(false);
 
-        assertTrue(query.translationSuggestions("en", "fr").isEmpty());
+        assertThrows(DataFetchingException.class, () -> query.translationSuggestions("en", "fr"));
         verifyNoInteractions(translatorService);
     }
 }

@@ -3,6 +3,8 @@ package org.jahia.community.translation.assisted.service;
 import org.jahia.api.Constants;
 import org.jahia.services.content.JCRNodeWrapper;
 import org.jahia.services.content.JCRSessionFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.jcr.RepositoryException;
 import java.util.regex.Pattern;
@@ -12,6 +14,7 @@ import java.util.regex.Pattern;
  */
 public final class TranslationAccess {
 
+    private static final Logger logger = LoggerFactory.getLogger(TranslationAccess.class);
     private static final Pattern LANGUAGE = Pattern.compile("[a-zA-Z]{2,8}([_-][a-zA-Z0-9]{1,8})*");
 
     private TranslationAccess() {
@@ -32,6 +35,7 @@ public final class TranslationAccess {
                     : JCRSessionFactory.getInstance().getCurrentUserSession(Constants.EDIT_WORKSPACE).getNodeByIdentifier(node.getIdentifier());
             return editNode.hasPermission(editPermission(language));
         } catch (RepositoryException e) {
+            logger.debug("Cannot read the edit rights of {} in {}", node.getPath(), language, e);
             return false;
         }
     }

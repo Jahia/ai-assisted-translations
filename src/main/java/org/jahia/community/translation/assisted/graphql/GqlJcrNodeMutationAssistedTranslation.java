@@ -9,6 +9,7 @@ import org.jahia.community.translation.assisted.service.TranslatorService;
 import org.jahia.modules.graphql.provider.dxm.DataFetchingException;
 import org.jahia.modules.graphql.provider.dxm.node.GqlJcrNodeMutation;
 import org.jahia.osgi.BundleUtils;
+import org.jahia.services.content.JCRNodeWrapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -33,7 +34,7 @@ public class GqlJcrNodeMutationAssistedTranslation {
         if (logger.isDebugEnabled()) {
             logger.debug("Translating {} from {} to {}", nodeMutation.getNode().getPath(), sourceLocale, targetLocale);
         }
-        checkCanEdit(targetLocale);
+        checkCanEdit(nodeMutation.getNode().getNode(), targetLocale);
 
         TranslatorService translatorService = BundleUtils.getOsgiService(TranslatorService.class, null);
         if (translatorService == null) {
@@ -62,7 +63,7 @@ public class GqlJcrNodeMutationAssistedTranslation {
         if (logger.isDebugEnabled()) {
             logger.debug("Translating {}, property {}, from {} to {}", nodeMutation.getNode().getPath(), propertyName, sourceLocale, targetLocale);
         }
-        checkCanEdit(targetLocale);
+        checkCanEdit(nodeMutation.getNode().getNode(), targetLocale);
 
         TranslatorService translatorService = BundleUtils.getOsgiService(TranslatorService.class, null);
         if (translatorService == null) {
@@ -80,8 +81,8 @@ public class GqlJcrNodeMutationAssistedTranslation {
         }
     }
 
-    private void checkCanEdit(String targetLocale) {
-        if (!TranslationAccess.canEdit(nodeMutation.getNode().getNode(), targetLocale)) {
+    static void checkCanEdit(JCRNodeWrapper node, String targetLocale) {
+        if (!TranslationAccess.canEdit(node, targetLocale)) {
             throw new DataFetchingException("Not allowed to edit this content in " + targetLocale);
         }
     }

@@ -81,7 +81,7 @@ Use this to translate a page and all its content in one go, directly from the **
 
    ![Page translation dialog — language dropdown](screenshots/translate-dialog-mainresource-2-dropdown.png)
 
-5. Click **Translate**. The module processes the page and all its translatable content into the target language.
+5. Click **Translate**. The module processes the page and its translatable content into the target language. It translates each item that your roles let you edit in that language, so an editor gets the whole page and a translator gets the content of their languages.
 
    ![Page translation result](screenshots/translate-result-mainresource.png)
 

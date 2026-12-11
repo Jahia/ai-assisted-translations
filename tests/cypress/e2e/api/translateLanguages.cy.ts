@@ -6,6 +6,7 @@ describe('translation languages of a user', () => {
     const siteKey = 'translateLanguagesSite';
     const homePath = `/sites/${siteKey}/home`;
     const translator = {username: 'germanTranslator', password: 'password'};
+    const editor = {username: 'siteEditor', password: 'password'};
     const editLanguageMessage = 'Not allowed to edit this content in';
 
     const translateNode = (targetLocale: string, client = cy.apolloClient(translator)) => client.apollo({
@@ -33,11 +34,14 @@ describe('translation languages of a user', () => {
         });
         createUser(translator.username, translator.password);
         grantRoles(`/sites/${siteKey}`, ['translator-de'], translator.username, 'USER');
+        createUser(editor.username, editor.password);
+        grantRoles(`/sites/${siteKey}`, ['editor'], editor.username, 'USER');
     });
 
     after(() => {
         deleteSite(siteKey);
         deleteUser(translator.username);
+        deleteUser(editor.username);
     });
 
     it('translates a page into a language of the translator', () => {
@@ -59,6 +63,11 @@ describe('translation languages of a user', () => {
         }).should((result: any) => {
             expect(messagesOf(result).join(' | ')).to.contain(`${editLanguageMessage} fr`);
         });
+    });
+
+    it('translates a page into every language of the site for an editor', () => {
+        translateNode('fr', cy.apolloClient(editor)).should(expectProviderReached);
+        translateNode('de', cy.apolloClient(editor)).should(expectProviderReached);
     });
 
     it('translates a page into any language of the site for an administrator', () => {
