@@ -13,6 +13,22 @@ public class TranslationData {
     private final Map<String, String> texts = new HashMap<>();
     private final Map<String, String> duplicates = new HashMap<>();
     private final Map<String, String> copiedReferences = new HashMap<>();
+    private final String targetLanguage;
+
+    public TranslationData() {
+        this(null);
+    }
+
+    /**
+     * @param targetLanguage the language the translations are written in
+     */
+    public TranslationData(String targetLanguage) {
+        this.targetLanguage = targetLanguage;
+    }
+
+    public String getTargetLanguage() {
+        return targetLanguage;
+    }
 
     public boolean hasTextToTranslate() {
         return !MapUtils.isEmpty(texts);

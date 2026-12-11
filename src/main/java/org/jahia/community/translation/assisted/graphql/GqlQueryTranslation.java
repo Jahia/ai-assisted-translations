@@ -4,6 +4,7 @@ import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLField;
 import graphql.annotations.annotationTypes.GraphQLName;
 import graphql.annotations.annotationTypes.GraphQLTypeExtension;
+import org.jahia.community.translation.assisted.service.TranslationAccess;
 import org.jahia.community.translation.assisted.service.TranslatorService;
 import org.jahia.modules.graphql.provider.dxm.DataFetchingException;
 import org.jahia.modules.graphql.provider.dxm.node.GqlJcrNode;
@@ -32,6 +33,9 @@ public class GqlQueryTranslation {
             @GraphQLName("sourceLanguage") @GraphQLDescription("Language to translate from") String sourceLocale,
             @GraphQLName("targetLanguage") @GraphQLDescription("Language to translate to") String targetLocale
     ) {
+        if (!TranslationAccess.canEdit(node.getNode(), targetLocale)) {
+            return Collections.emptyList();
+        }
         try {
             TranslatorService translatorService = BundleUtils.getOsgiService(TranslatorService.class, null);
             if (translatorService == null) {

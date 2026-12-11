@@ -102,7 +102,7 @@ public class TranslationServicesManagerImpl implements TranslationServicesManage
             for (String uuid : uuids) {
                 try {
                     JCRNodeWrapper relatedNode = session.getNodeByIdentifier(uuid);
-                    if (isTranslatableNode(relatedNode)) {
+                    if (isTranslatableNode(relatedNode) && TranslationAccess.canEdit(relatedNode, data.getTargetLanguage())) {
                         translatePropertiesOfNode(relatedNode, data);
                     }
                 } catch (RepositoryException e) {
