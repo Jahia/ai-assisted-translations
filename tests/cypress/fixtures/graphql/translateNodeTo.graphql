@@ -1,0 +1,10 @@
+mutation TranslateNodeTo($path: String!, $sourceLocale: String!, $targetLocale: String!) {
+    jcr {
+        mutateNode(pathOrId: $path) {
+            translateNode(sourceLocale: $sourceLocale, targetLocale: $targetLocale) {
+                successful
+                message
+            }
+        }
+    }
+}

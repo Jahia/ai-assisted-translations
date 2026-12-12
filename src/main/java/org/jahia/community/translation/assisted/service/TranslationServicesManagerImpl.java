@@ -98,22 +98,45 @@ public class TranslationServicesManagerImpl implements TranslationServicesManage
             List<PublicationInfo> publicationInfo = publicationService.getPublicationInfo(node.getIdentifier(), languages, false, true, allsubtree, Constants.EDIT_WORKSPACE, Constants.LIVE_WORKSPACE);
             publicationInfo.forEach(p -> uuids.addAll(p.getAllUuids(false, true)));
 
-            JCRSessionWrapper session = node.getSession();
-            for (String uuid : uuids) {
-                try {
-                    JCRNodeWrapper relatedNode = session.getNodeByIdentifier(uuid);
-                    if (isTranslatableNode(relatedNode)) {
-                        translatePropertiesOfNode(relatedNode, data);
-                    }
-                } catch (RepositoryException e) {
-                    if (logger.isErrorEnabled()) {
-                        logger.error("Could not find node", e);
-                    }
-                }
+            int skipped = translateEditableNodes(node.getSession(), uuids, data);
+            if (skipped > 0 && logger.isInfoEnabled()) {
+                logger.info("Translation of {} into {} leaves out {} item(s) that the user may not edit in that language or that could not be read",
+                        node.getPath(), data.getTargetLanguage(), skipped);
             }
         } else if (isTranslatableNode(node)) {
             translatePropertiesOfNode(node, data);
         }
+    }
+
+    /**
+     * Tracks the texts of each translatable node that the user may edit in the target language of the data.
+     *
+     * @return the number of nodes left out: translatable nodes that the user may not edit, and nodes that could not be read
+     */
+    private int translateEditableNodes(JCRSessionWrapper session, Set<String> uuids, TranslationData data) {
+        int skipped = 0;
+        for (String uuid : uuids) {
+            try {
+                JCRNodeWrapper relatedNode = session.getNodeByIdentifier(uuid);
+                if (!isTranslatableNode(relatedNode)) {
+                    continue;
+                }
+                if (TranslationAccess.canEdit(relatedNode, data.getTargetLanguage())) {
+                    translatePropertiesOfNode(relatedNode, data);
+                } else {
+                    skipped++;
+                    if (logger.isDebugEnabled()) {
+                        logger.debug("Skipping {}: the user may not edit it in {}", relatedNode.getPath(), data.getTargetLanguage());
+                    }
+                }
+            } catch (RepositoryException e) {
+                skipped++;
+                if (logger.isErrorEnabled()) {
+                    logger.error("Could not find node", e);
+                }
+            }
+        }
+        return skipped;
     }
 
     private void translatePropertiesOfNode(JCRNodeWrapper relatedNode, TranslationData data) throws RepositoryException {

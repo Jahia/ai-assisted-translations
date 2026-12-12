@@ -172,7 +172,7 @@ public class DeepLTranslatorServiceImpl implements TranslatorService {
             return new AssistedTranslationResponseImpl(false, warnMsg);
         }
         final JCRNodeWrapper node = session.getNode(path);
-        final TranslationData data = new TranslationData();
+        final TranslationData data = new TranslationData(targetLanguage);
         if (propertyName == null) {
             translationServicesManager.buildDataToTranslate(node, data, false, true);
         } else {

@@ -125,7 +125,7 @@ public class OpenAITranslatorService implements TranslatorService {
         final JCRSessionWrapper session = JCRSessionFactory.getInstance().getCurrentUserSession(node.getSession().getWorkspace().getName(), LanguageCodeConverters.languageCodeToLocale(sourceLanguage));
         final JCRSessionWrapper sessionTarget = JCRSessionFactory.getInstance().getCurrentUserSession(Constants.EDIT_WORKSPACE, LanguageCodeConverters.languageCodeToLocale(targetLanguage));
         final JCRNodeWrapper localizedNode = session.getNodeByIdentifier(node.getIdentifier());
-        final TranslationData data = new TranslationData();
+        final TranslationData data = new TranslationData(targetLanguage);
 
         translationServicesManager.buildDataToTranslate(localizedNode, data, true, true);
         ResolvedGlossary resolvedGlossary = glossaryService.resolve(localizedNode, sourceLanguage, targetLanguage);

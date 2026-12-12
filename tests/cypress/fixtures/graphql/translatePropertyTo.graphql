@@ -1,0 +1,10 @@
+mutation TranslatePropertyTo($path: String!, $propertyName: String!, $sourceLocale: String!, $targetLocale: String!) {
+    jcr {
+        mutateNode(pathOrId: $path) {
+            translateProperty(propertyName: $propertyName, sourceLocale: $sourceLocale, targetLocale: $targetLocale) {
+                successful
+                message
+            }
+        }
+    }
+}

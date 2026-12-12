@@ -32,6 +32,7 @@ public class GqlQueryTranslation {
             @GraphQLName("sourceLanguage") @GraphQLDescription("Language to translate from") String sourceLocale,
             @GraphQLName("targetLanguage") @GraphQLDescription("Language to translate to") String targetLocale
     ) {
+        GqlJcrNodeMutationAssistedTranslation.checkCanEdit(node.getNode(), targetLocale);
         try {
             TranslatorService translatorService = BundleUtils.getOsgiService(TranslatorService.class, null);
             if (translatorService == null) {

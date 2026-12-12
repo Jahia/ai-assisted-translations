@@ -172,6 +172,10 @@ The module extends Jahia DX GraphQL types:
 - `GqlJcrNodeMutation` with:
   - `translateNode(...)`
 
+Each field translates for a user who may edit the node in the target language, and answers
+`Not allowed to edit this content in <language>` to any other user. A page translation covers the
+content under the page that the user may edit in that language.
+
 ### Query: translation suggestions
 
 Use this to preview translated values without saving them.
@@ -265,6 +269,8 @@ Glossaries are managed as CSV files stored in Jahia (not one JCR node per term e
   - provider key/API key configuration
   - target language is enabled on the site
   - source node exists in source locale
+- If a translation answers `Not allowed to edit this content in <language>`, give the user a role
+  that edits that language, such as the site's translator role for it.
 - If glossaries are not applied:
   - verify glossary folder path and filename regex in cfg
   - verify CSV header/row validity

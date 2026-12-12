@@ -4,10 +4,12 @@ import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLField;
 import graphql.annotations.annotationTypes.GraphQLName;
 import graphql.annotations.annotationTypes.GraphQLTypeExtension;
+import org.jahia.community.translation.assisted.service.TranslationAccess;
 import org.jahia.community.translation.assisted.service.TranslatorService;
 import org.jahia.modules.graphql.provider.dxm.DataFetchingException;
 import org.jahia.modules.graphql.provider.dxm.node.GqlJcrNodeMutation;
 import org.jahia.osgi.BundleUtils;
+import org.jahia.services.content.JCRNodeWrapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -32,6 +34,7 @@ public class GqlJcrNodeMutationAssistedTranslation {
         if (logger.isDebugEnabled()) {
             logger.debug("Translating {} from {} to {}", nodeMutation.getNode().getPath(), sourceLocale, targetLocale);
         }
+        checkCanEdit(nodeMutation.getNode().getNode(), targetLocale);
 
         TranslatorService translatorService = BundleUtils.getOsgiService(TranslatorService.class, null);
         if (translatorService == null) {
@@ -60,6 +63,7 @@ public class GqlJcrNodeMutationAssistedTranslation {
         if (logger.isDebugEnabled()) {
             logger.debug("Translating {}, property {}, from {} to {}", nodeMutation.getNode().getPath(), propertyName, sourceLocale, targetLocale);
         }
+        checkCanEdit(nodeMutation.getNode().getNode(), targetLocale);
 
         TranslatorService translatorService = BundleUtils.getOsgiService(TranslatorService.class, null);
         if (translatorService == null) {
@@ -74,6 +78,15 @@ public class GqlJcrNodeMutationAssistedTranslation {
                 logger.error("Error when translating  {} of node {} from {} to {}", propertyName, nodeMutation.getNode().getPath(), sourceLocale, targetLocale);
             }
             throw new DataFetchingException(e);
+        }
+    }
+
+    static void checkCanEdit(JCRNodeWrapper node, String targetLocale) {
+        if (!TranslationAccess.isLanguage(targetLocale)) {
+            throw new DataFetchingException("The target language is not a language code");
+        }
+        if (!TranslationAccess.canEdit(node, targetLocale)) {
+            throw new DataFetchingException("Not allowed to edit this content in " + targetLocale);
         }
     }
 }
